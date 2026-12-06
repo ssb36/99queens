@@ -1,0 +1,41 @@
+import { Teddy } from '../components/Queen.jsx';
+import { Crown } from '../components/icons.jsx';
+import { genPuzzle } from './generator.js';
+
+export const DIFFS=[{k:'easy',n:'Easy',s:'5×5 – 6×6',z:[5,6]},{k:'medium',n:'Medium',s:'7×7 – 8×8',z:[7,8]},{k:'hard',n:'Hard',s:'9×9 – 10×10',z:[9,10]},{k:'expert',n:'Expert',s:'11×11',z:[11]},{k:'twist',n:'Twists',s:'Rocks & fixed queens · 6×6 – 8×8',hs:'Rocks & fixed queens'}];
+export const parse=s=>{const [r,q,rk,gv]=s.split('|');const reg=[...r].map(c=>c.charCodeAt(0)-97);const n=Math.round(Math.sqrt(reg.length));const nums=x=>(x||'').split(',').filter(Boolean).map(Number);return{n,reg,sol:q.split(',').map(Number),rock:nums(rk),given:nums(gv)}};
+export const fmt=t=>{const m=Math.floor(t/60),s=t%60;return m+':'+String(s).padStart(2,'0')};
+export const load=()=>{try{return JSON.parse(localStorage.getItem('q99-progress-v2')||'{}')}catch(e){return{}}};
+export const save=d=>{try{localStorage.setItem('q99-progress-v2',JSON.stringify(d))}catch(e){}};
+
+export const RES_KEY='q99-resume';
+export const loadResume=()=>{try{return JSON.parse(localStorage.getItem(RES_KEY)||'null')}catch(e){return null}};
+export const saveResume=r=>{try{localStorage.setItem(RES_KEY,JSON.stringify(r))}catch(e){}};
+export const clearResume=()=>{try{localStorage.removeItem(RES_KEY)}catch(e){}};
+export const loadBest=()=>{try{return +(localStorage.getItem('q99-timed-best')||0)}catch(e){return 0}};
+export const loadCp=()=>{try{return Math.min(30,+(localStorage.getItem('q99-timed-cp')||0))}catch(e){return 0}};
+export const saveCp=v=>{try{localStorage.setItem('q99-timed-cp',String(v))}catch(e){}};
+export const saveBest=v=>{try{localStorage.setItem('q99-timed-best',String(v))}catch(e){}};
+export const TIMED_TOTAL=31;export const boardSecs=i=>i<21?30-i:9;
+export const DIFF_OF=k=>DIFFS.find(x=>x.k===k);
+export const PAR={5:60,6:90,7:150,8:210,9:300,10:420,11:600};
+export const MAXM={easy:3,medium:6,hard:9,expert:12,twist:6};
+export const HCAP=n=>Math.ceil(n/2);
+export const calcStars=(miss,hints,t,n,diff)=>{let s=(miss<=MAXM[diff]?1:0)+(hints===0?1:0)+(t<=PAR[n]?1:0);if(hints>=HCAP(n))s=Math.min(s,1);return s};
+export const unlocked=(prog,diff,i)=>i===0||!!(prog[diff]||{})[i];
+export const starsOf=(prog,diff)=>Object.values(prog[diff]||{}).reduce((a,r)=>a+(r.s||0),0);
+export const META_KEY='q99-meta';
+export const META0={spins:0,solves:0,free:0,skins:['crown'],skin:'crown',daily:{},boss:{}};
+export const loadMeta=()=>{try{const m=JSON.parse(localStorage.getItem(META_KEY)||'{}');return{...META0,...m,daily:m.daily||{},boss:m.boss||{},skins:m.skins||['crown']}}catch(e){return{...META0}}};
+export const saveMeta=m=>{try{localStorage.setItem(META_KEY,JSON.stringify(m))}catch(e){}};
+export const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+export const dailySize=(d=new Date())=>[9,6,6,7,7,8,8][d.getDay()];
+export const isoWeek=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return{y,w,key:y+'-W'+w}};
+export const bossDaysLeft=(d=new Date())=>7-((d.getDay()+6)%7);
+export const streakOf=daily=>{let s=0;const d=new Date();if(!daily[dkey(d)])d.setDate(d.getDate()-1);while(daily[dkey(d)]){s++;d.setDate(d.getDate()-1)}return s};
+export const seedOf=str=>{let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+export const cachedPuzzle=(slot,key,n)=>{try{const c=JSON.parse(localStorage.getItem(slot)||'null');if(c&&c.key===key&&c.p&&c.p.n===n)return Promise.resolve(c.p)}catch(e){}
+ return genPuzzle(n,seedOf(key)).then(p=>{try{localStorage.setItem(slot,JSON.stringify({key,p}))}catch(e){}return p})};
+export const totalStars=prog=>DIFFS.reduce((a,x)=>a+starsOf(prog,x.k),0);
+export const SKINS=[{id:'crown',n:'Crown',req:0},{id:'star',n:'Starlight',req:6},{id:'gem',n:'Gem',req:15},{id:'blossom',n:'Blossom',req:30},{id:'moon',n:'Moon',req:50},{id:'flame',n:'Flame',req:75},{id:'bolt',n:'Bolt',req:100},{id:'kitty',n:'Kitty',req:150},{id:'teddy',n:'Chubby Teddy',req:20}];
+export const skinOpen=(m,id,stars)=>m.skins.includes(id)||stars>=(SKINS.find(s=>s.id===id)||{req:0}).req;

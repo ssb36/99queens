@@ -1,0 +1,21 @@
+{
+  "name": "99queens",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "99 Queens: a mobile-first queens logic puzzle built with React and Vite",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "levels": "node tools/gen.cjs && node tools/gen2.cjs && node tools/gentw.cjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
