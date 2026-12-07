@@ -480,3 +480,9 @@ button:active:not(:disabled){transform:scale(.95);filter:brightness(1.06)}
 .c.pend::after{display:none}
 .gdefs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 .loading{padding:40px 20px;text-align:center;color:var(--mut)}
+
+/* Replay button on result panels */
+.rpl{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.rpl svg{width:18px;height:18px;flex:none}
+.rbtns .btn{padding:0 8px;font-size:17px;white-space:nowrap}
+@media(max-width:380px){.rbtns .btn{font-size:15px}.rpl svg{width:16px;height:16px}}
