@@ -488,3 +488,10 @@ button:active:not(:disabled){transform:scale(.95);filter:brightness(1.06)}
 .rpl svg{width:18px;height:18px;flex:none}
 .rbtns .btn{padding:0 8px;font-size:17px;white-space:nowrap}
 @media(max-width:380px){.rbtns .btn{font-size:15px}.rpl svg{width:16px;height:16px}}
+
+/* Restart button in the tool row */
+.tools.t4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools.t4 .tool{font-size:13px;padding:0 2px;white-space:nowrap}
+.tool.rstb.arm{background:#e2343f;border-color:#e2343f;color:#fff;animation:armPulse .6s ease-in-out infinite alternate}
+@keyframes armPulse{to{box-shadow:0 0 0 4px rgba(226,52,63,.35),0 0 16px rgba(226,52,63,.6)}}
+@media(prefers-reduced-motion:reduce){.tool.rstb.arm{animation:none}}

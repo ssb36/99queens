@@ -7,12 +7,12 @@ import { AC, FX, buzz, celebrate, chime, tapFx } from '../lib/audio.js';
 import { analyse, logicHint } from '../lib/logic.js';
 import { DIFF_OF, HCAP, MAXM, PAR, calcStars, fmt } from '../lib/utils.js';
 
-export function Game({onReplay,p,mode='level',diff,idx,title,sub,onBack,onWin,onNext,onTheme,cols,cb,hold,init,onSave,clock,clockWarn,onHintUsed,skin,freeHints=0,onFree,extra}){
+export function Game({onReplay,onRestart,p,mode='level',diff,idx,title,sub,onBack,onWin,onNext,onTheme,cols,cb,hold,init,onSave,clock,clockWarn,onHintUsed,skin,freeHints=0,onFree,extra}){
  const {n,reg,sol}=p;const LV=mode==='level';const EV=mode==='daily'||mode==='boss';const TM=LV||EV;
  const base=useMemo(()=>{const b=Array(n*n).fill(0);(p.rock||[]).forEach(i=>b[i]=3);(p.given||[]).forEach(i=>b[i]=2);return b},[p]);
  const [cells,setCells]=useState(()=>(init&&init.cells&&init.cells.length===n*n)?init.cells:base.slice());
  const [hist,setHist]=useState([]);const [t,setT]=useState(()=>init&&init.t||0);const [paused,setPaused]=useState(false);
-  const [reveal,setReveal]=useState(false);const [hint,setHint]=useState(null);const [hints,setHints]=useState(()=>init&&init.hints||0);const [miss,setMiss]=useState(()=>init&&init.miss||0);const [won,setWon]=useState(false);const [kc,setKc]=useState(null);const [finalQ,setFinalQ]=useState(null);const [pendQ,setPendQ]=useState(null);const kcRef=useRef(false);const finRef=useRef(null);const lastQ=useRef(null);const [shake,setShake]=useState(0);const [big,setBig]=useState(false);const [rain,setRain]=useState(false);const [phase,setPhase]=useState(null);const rstRef=useRef(null);const [dy,setDy]=useState(200);
+  const [reveal,setReveal]=useState(false);const [hint,setHint]=useState(null);const [hints,setHints]=useState(()=>init&&init.hints||0);const [miss,setMiss]=useState(()=>init&&init.miss||0);const [won,setWon]=useState(false);const [armR,setArmR]=useState(false);const [kc,setKc]=useState(null);const [finalQ,setFinalQ]=useState(null);const [pendQ,setPendQ]=useState(null);const kcRef=useRef(false);const finRef=useRef(null);const lastQ=useRef(null);const [shake,setShake]=useState(0);const [big,setBig]=useState(false);const [rain,setRain]=useState(false);const [phase,setPhase]=useState(null);const rstRef=useRef(null);const [dy,setDy]=useState(200);
  const A=useMemo(()=>analyse(p,cells),[p,cells]);
  const lines=useMemo(()=>{let d='';
   for(let r=0;r<n-1;r++){let c=0;while(c<n){if(reg[r*n+c]!==reg[(r+1)*n+c]){let e=c;while(e+1<n&&reg[r*n+e+1]!==reg[(r+1)*n+e+1])e++;d+=`M${c} ${r+1}H${e+1}`;c=e+1}else c++}}
@@ -57,6 +57,8 @@ export function Game({onReplay,p,mode='level',diff,idx,title,sub,onBack,onWin,on
   setHint(logicHint(p,cells,A))};
  useEffect(()=>{if(won)setBig(false);if(won&&document.documentElement.dataset.skin==='teddy'){setRain(true);boing();const id=setTimeout(()=>setRain(false),3600);return()=>clearTimeout(id)}},[won]);
  useEffect(()=>{if(!big)return;const f=e=>{if(e.key==='Escape')setBig(false)};addEventListener('keydown',f);return()=>removeEventListener('keydown',f)},[big]);
+ useEffect(()=>{if(!armR)return;const id=setTimeout(()=>setArmR(false),3000);return()=>clearTimeout(id)},[armR]);
+ const restartTap=()=>{if(!armR){setArmR(true);tapFx('x');return}setArmR(false);tapFx('clear');setCells(base.slice());setHist([]);setT(0);setHints(0);setMiss(0);setHint(null);setPaused(false);lastQ.current=null;onRestart&&onRestart()};
  const hintSet=new Set(hint?hint.cells:[]);const focSet=new Set(hint&&hint.focus?hint.focus:[]);
  const sizeStyle={gridTemplateColumns:`repeat(${n},minmax(0,1fr))`,gridTemplateRows:`repeat(${n},minmax(0,1fr))`};
  return (<div className={'game'+(big?' big':'')}>
@@ -90,7 +92,7 @@ export function Game({onReplay,p,mode='level',diff,idx,title,sub,onBack,onWin,on
    {paused&&(<button className="paused" onClick={()=>setPaused(false)}><div>{I.play}<div>Paused · tap to resume</div></div></button>)}
   </div>
    {big&&(<div className="bigtools"><div className={'msg'+(hint?' on':'')} aria-live="polite">{hint?(<><span className="dot"></span>{hint.text}</>):A.badQ.size?'Some queens clash — look for the red stripes.':`${A.qs.length} of ${n} queens placed`}</div>
-    <div className="tools"><button className="tool" onClick={undo} disabled={!hist.length}>{I.undo}Undo</button><button className="tool hintb" onClick={giveHint} disabled={paused}>{I.bulb}{mode==='timed'?'Hint −3s':LV&&freeHints>0?`Hint · ${freeHints} free`:'Hint'}</button><button className="tool" onClick={clear}>{I.clear}Clear</button></div></div>)}
+    <div className={'tools'+(mode!=='timed'?' t4':'')}><button className="tool" onClick={undo} disabled={!hist.length}>{I.undo}Undo</button><button className="tool hintb" onClick={giveHint} disabled={paused}>{I.bulb}{mode==='timed'?'Hint −3s':LV&&freeHints>0?`Hint · ${freeHints} free`:'Hint'}</button><button className="tool" onClick={clear}>{I.clear}Clear</button>{mode!=='timed'&&!won&&(<button className={'tool rstb'+(armR?' arm':'')} onClick={restartTap} aria-label={armR?'Tap again to restart':'Restart puzzle'}>{I.replay}{armR?'Sure?':'Restart'}</button>)}</div></div>)}
   </div>
   <div className="dock">{won&&EV?(<div className="res evres" role="status"><div className={'evi '+mode}>{mode==='boss'?I.trophy:I.flame}</div><div className="rt"><h2>{mode==='boss'?'Boss defeated!':'Daily solved!'}</h2><span>{title}</span></div><div className="rstat two"><div className="ok"><b>{fmt(t)}</b><span>Time</span></div><div className="ok"><b>{extra?extra.v:'–'}</b><span>{extra?extra.l:''}</span></div></div><div className="rbtns"><button className="btn alt rpl" onClick={onReplay} aria-label="Replay this puzzle">{I.replay}Replay</button><button className="btn" onClick={onBack}>Done</button></div></div>):won&&mode==='zen'?(<div className="res zres" role="status"><div className="zleaf">{I.leaf}</div><div className="rt"><h2>Solved</h2><span>{title} · {hints} hint{hints===1?'':'s'}</span></div><div className="rbtns"><button className="btn alt" onClick={onBack}>Home</button><button className="btn alt rpl" onClick={onReplay} aria-label="Replay this puzzle">{I.replay}Replay</button><button className="btn" onClick={onNext}>Next puzzle</button></div></div>):won&&LV?(()=>{const stars=calcStars(miss,hints,t,n,diff);return (<div className="res" role="status" aria-label="Level solved">
    <div ref={rstRef} className={'rst'+(phase==='fly'?' hide':phase==='bang'?' bang':'')} aria-label={stars+' of 3 stars'}>{[0,1,2].map(k=>(<span key={k} className={'sw'+k} style={{animationDelay:(phase==='bang'?k*.08:k*.15)+'s'}}><Star on={k<stars}/></span>))}
@@ -103,9 +105,10 @@ export function Game({onReplay,p,mode='level',diff,idx,title,sub,onBack,onWin,on
    </div>
    <div className="rbtns"><button className="btn alt" onClick={onBack}>All levels</button><button className="btn alt rpl" onClick={onReplay} aria-label="Replay this level">{I.replay}Replay</button>{idx<32?(<button className="btn" onClick={onNext}>Next level</button>):null}</div>
   </div>)})():(<><div className={'msg'+(hint?' on':'')} aria-live="polite">{hint?(<><span className="dot"></span>{hint.text}</>):A.badQ.size?'Some queens clash — look for the red stripes.':`${A.qs.length} of ${n} queens placed`}</div>
-  <div className="tools">
+  <div className={'tools'+(mode!=='timed'?' t4':'')}>
    <button className="tool" onClick={undo} disabled={!hist.length}>{I.undo}Undo</button>
    <button className="tool hintb" onClick={giveHint} disabled={paused}>{I.bulb}{mode==='timed'?'Hint −3s':LV&&freeHints>0?`Hint · ${freeHints} free`:'Hint'}{hints&&mode!=='timed'&&!(LV&&freeHints>0)?` (${hints})`:''}</button>
-   <button className="tool" onClick={clear}>{I.clear}Clear</button></div>
+   <button className="tool" onClick={clear}>{I.clear}Clear</button>
+   {mode!=='timed'&&!won&&(<button className={'tool rstb'+(armR?' arm':'')} onClick={restartTap} aria-label={armR?'Tap again to restart':'Restart puzzle'}>{I.replay}{armR?'Sure?':'Restart'}</button>)}</div>
   <div className="row2"><span className="drag">Tap: ✕ → queen → empty · Swipe to add ✕ · Start a swipe on ✕ to erase</span></div></>)}</div>
  </div>)}
